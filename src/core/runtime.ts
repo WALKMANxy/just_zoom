@@ -7,7 +7,7 @@ import { EffectsController } from '../features/effects';
 import { bindPlayer, disneyControlRoots, isTestedService } from './adapters';
 import { findShadowVideos, isNotExcludedURL, selectVideo } from './discovery';
 import { TransformEngine } from './transform';
-import { automaticZoomFactor, getDisplayAspectBucket, portraitBlocked } from './eligibility';
+import { automaticZoomFactor, getDisplayAspectBucket, isYouTubeEmbed, playerBlocked } from './eligibility';
 import { attachShortcuts } from '../shared/shortcuts';
 import { attachGestures, type GesturesController } from './gestures';
 import { createHud, type HudController } from '../ui/hud';
@@ -62,7 +62,7 @@ export function startRuntime(): () => void {
   // fullscreen transition recompute the whole pipeline several times.
   let lastBlocked: boolean | null = null;
   const checkEligibility = () => {
-    if (binding && portraitBlocked(binding, settings.allowPortrait) !== lastBlocked) update();
+    if (binding && playerBlocked(binding, settings.allowPortrait) !== lastBlocked) update();
   };
   const observeGeometry = (target: PlayerBinding) => {
     geometryObserver?.disconnect();
@@ -123,7 +123,7 @@ export function startRuntime(): () => void {
   const update = (animateZoom = false, immediate = false) => debugTime('update', () => updateNow(animateZoom, immediate));
   const updateNow = (animateZoom: boolean, immediate: boolean) => {
     if (!binding) return;
-    const blocked = portraitBlocked(binding, settings.allowPortrait);
+    const blocked = playerBlocked(binding, settings.allowPortrait);
     lastBlocked = blocked;
     if (!settings.enabled || blocked) {
       if (effects || transform) generation++;
@@ -137,7 +137,7 @@ export function startRuntime(): () => void {
           observeGeometry(binding);
         }
       }
-      status = { source: 'idle', message: blocked ? 'Portrait video or player: visual processing paused. Allow portrait to apply.' : 'Disabled on this player. Enable to resume.' }; updateControls(); return;
+      status = { source: 'idle', message: blocked && isYouTubeEmbed() ? 'YouTube embed: visual processing paused.' : blocked ? 'Portrait video or player: visual processing paused. Allow portrait to apply.' : 'Disabled on this player. Enable to resume.' }; updateControls(); return;
     }
     if (binding.adapter === 'Native HTML5' && settings.nativeHtml5Workaround) {
       if (!nativePlayer) {

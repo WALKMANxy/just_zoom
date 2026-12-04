@@ -6,7 +6,7 @@ import type {
   Settings,
 } from '../shared/types';
 import { isContextValid } from '../shared/storage';
-import { portraitBlocked } from '../core/eligibility';
+import { playerBlocked } from '../core/eligibility';
 import { createDisneyPointerExclusion, nativeReplacesFloating } from '../core/adapters';
 import { formatModifier } from '../shared/shortcuts';
 import { i18n } from '../shared/i18n';
@@ -755,7 +755,7 @@ export function createControls(initialBinding: PlayerBinding, handlers: Controls
 
   const mount = () => {
     if (disposed || !settings) return;
-    const blocked = portraitBlocked(binding, settings.allowPortrait);
+    const blocked = playerBlocked(binding, settings.allowPortrait);
     if (!settings.enabled || blocked) {
       cancelHide();
       closePanel();

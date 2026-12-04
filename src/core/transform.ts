@@ -3,7 +3,7 @@ import { DEBUG, debugCount, debugState } from '../shared/debug';
 // Debug-only ring of recent framing writes: [ms, trigger, scale, boxW, boxH].
 const applyLog: (string | number)[][] = [];
 import { EMPTY_CROP, type Crop, type PlayerBinding, type Settings } from '../shared/types';
-import { automaticZoomFactor, portraitBlocked } from './eligibility';
+import { automaticZoomFactor, playerBlocked } from './eligibility';
 import { createCueOverlay, type CueOverlayController } from './cue-overlay';
 import { pictureBox } from '../features/bar-fill';
 import { ownedClips } from '../shared/bar-clip';
@@ -204,7 +204,7 @@ export class TransformEngine {
   private apply(trigger = 'raf') {
     const s = this.settings, { video, viewport } = this.binding;
     if (this.transitionMs && !this.restoreTimer && performance.now() >= this.transitionUntil) this.transitionMs = 0;
-    if (!s?.enabled || !video.isConnected || portraitBlocked(this.binding, s.allowPortrait)) {
+    if (!s?.enabled || !video.isConnected || playerBlocked(this.binding, s.allowPortrait)) {
       this.restore();
       return;
     }

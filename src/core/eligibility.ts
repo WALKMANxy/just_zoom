@@ -1,5 +1,16 @@
 import type { AspectRatioBucket, DisplayProfile, PlayerBinding } from '../shared/types';
 
+// YouTube's embedded player (youtube.com or youtube-nocookie.com /embed/*) blacks out its
+// picture once its inner video container gets our viewport styles, so just_zoom stays out of it.
+export function isYouTubeEmbed(): boolean {
+  return /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname) && location.pathname.startsWith('/embed/');
+}
+
+/** Visual processing is paused for this player: a YouTube embed, or portrait unless allowed. */
+export function playerBlocked(binding: PlayerBinding, allowPortrait: boolean): boolean {
+  return isYouTubeEmbed() || portraitBlocked(binding, allowPortrait);
+}
+
 export function portraitBlocked(binding: PlayerBinding, allowPortrait: boolean): boolean {
   if (allowPortrait) return false;
   const isShorts = location.pathname.includes('/shorts');
